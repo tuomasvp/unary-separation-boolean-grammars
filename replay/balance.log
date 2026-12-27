@@ -1,0 +1,6 @@
+PASS   exact dyadic balance and finite-state restart tests
+predictor codes including all initial states 37
+prefix energy inequalities checked 65535
+matched continuous and restarted scores 851606
+nonzero incoming states at matched restarts 55
+word extension identities checked 762

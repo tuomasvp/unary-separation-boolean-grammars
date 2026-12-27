@@ -1,0 +1,6 @@
+PASS   rounded scales, carries and negative control
+rounded grids 60
+width checks 458913
+source and lag pairs 165585
+pairs losing the K-block retreat with threshold H 126210
+self-dependency example at H: source 11 + 5 = target 16, far 10 + 6 = 16, both 11 and 10 in block 3

@@ -1,0 +1,607 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,fancyhdr,xcolor,booktabs}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal]{hyperref}
+\definecolor{ink}{HTML}{12374A}
+\definecolor{accent}{HTML}{076D69}
+\definecolor{graytext}{HTML}{48616B}
+\newcommand{\smallcap}[1]{{\sffamily\bfseries\color{accent}\small #1}}
+\newcommand{\lead}[1]{\par\medskip\noindent{\color{ink}\sffamily\bfseries #1}\quad}
+\newcommand{\pagehead}[2]{\clearpage\noindent\smallcap{#1}\par\vspace{4pt}\noindent{\sffamily\bfseries\color{ink}\LARGE #2}\par\medskip}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{graytext}Tuomas Peronvuo\quad /\quad Formal languages}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}A normal sequence beyond Boolean grammars}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}Tuomas Peronvuo (Independent Researcher)\quad\textbullet\quad 26 December 2026}
+\fancyfoot[R]{\sffamily\footnotesize\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{5pt plus 2pt}
+\setlength{\belowdisplayskip}{5pt plus 2pt}
+\setlength{\emergencystretch}{1em}
+\newcommand{\Emit}{\operatorname{Emit}}
+\newcommand{\Far}{\operatorname{Far}}
+\newcommand{\lgp}{\ell}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\one}{\mathbf{1}}
+\hypersetup{pdftitle={A normal sequence beyond Boolean grammars},pdfauthor={Tuomas Peronvuo}}
+\begin{document}
+\smallcap{FORMAL LANGUAGES AND COMPLEXITY\hfill 26 DECEMBER 2026}
+\vspace{7pt}
+
+{\sffamily\bfseries\color{ink}\fontsize{24}{28}\selectfont
+A normal sequence beyond\\Boolean grammars\par}
+{\large\color{accent}Square-root discrepancy on a multitape linear bounded automaton\par}
+\vspace{2pt}
+{\sffamily\normalsize\color{ink}\textbf{Tuomas Peronvuo}\quad{\color{graytext}Independent Researcher}\par}
+\vspace{2pt}
+\textbf{Abstract.}
+We construct a binary sequence which disagrees with each unary Boolean
+grammar on half the lengths, with square-root error. Even a finite-state
+predictor that reads finitely many grammar answers and the previous bits
+has only square-root cumulative advantage. The sequence has a quasi-linear
+time, sublinear work-space algorithm on a fixed number of tapes.
+The key is a way to evaluate unary grammars while gradually reducing the
+number of bits stored per input symbol. For each target we count only the scale of the largest smaller summand
+among all successful splits.
+
+\lead{Theorem 1.}
+There is a language $D\subseteq\{a\}^+$ decided by one deterministic
+\emph{multitape} linear bounded automaton in $O(n\log^{10}(n+2))$ time
+and $o(n)$ work cells, excluding the input. For every Boolean grammar $G$ in
+the standard strongly unique family, and every fixed arithmetic progression
+$R$ of positive integers,
+\[
+  \#\{n\le x:n\in R,\ \one_D(a^n)\ne\one_{L(G)}(a^n)\}
+      =\tfrac12|R\cap[1,x]|+O_{G,R}(\sqrt{x}).
+\]
+The bits $\one_D(a^n)$ form a normal binary sequence. Section 07 gives the
+stronger prediction theorem. In particular no Boolean grammar defines $D$.
+
+\lead{The problem and the machine.}
+Okhotin's Problem 1 asks for a language recognizable in quadratic time
+by a deterministic linear bounded automaton and inexpressible by Boolean
+grammars~\cite{O7,O10}. We prove the affirmative answer in the guarded
+multitape convention of Homenda~\cite[pp.~53--54]{Hom}. The tape count,
+control and tape alphabets are fixed. Each tape has $n$ cells
+between guards, with a separate head on each. One tape holds the input.
+Steps are ordinary tape transitions. The statement in
+\cite[\S1.1]{O10} does not specify the number of heads.
+This paper does not establish quadratic time for a single head on one tape.
+
+\lead{Relation to earlier work.}
+Okhotin and Reitwie\ss ner~\cite{OR} gave fast unary parsing by online
+convolution. The direct table costs a grammar-dependent number of bits
+per letter. Howe et al.~\cite{HHKK} address sublinear space for general
+strings, Problem 4. We need both resources on the same computation.
+Our method recomputes earlier blocks and bounds the total information in
+all suspended queues. An online sign choice then balances the predictors.
+
+\medskip
+\hrule\smallskip
+{\footnotesize\color{graytext}All theorems are proved unconditionally and do not rely on computation. See Section 10 for the AI-assistance disclosure (OpenAI Astra 6.3) and computational-model scope.}
+\pagehead{01\qquad REDUCTION}{The recurrence and its witnesses}
+We use the binary normal form for the standard Boolean-language family
+\cite{O4,OR,HHKK}. On a nonempty unary string a binary conjunct tests a split
+into two nonempty parts. The optional empty word rule is for a start symbol
+absent from right sides. Terminal rules affect length one. A negative conjunct
+negates the answer to an entire split test. Since factors of $a^n$ are unary,
+the same reduction works inside a larger alphabet.
+
+\lead{Finite systems.}
+Write $X(i)\in\{0,1\}^d$, put $X(0)=0$ as a sentinel, and prescribe $X(1)$.
+A system $P$ has $r\ge1$ channels, with ordered coordinate pairs
+$(b_p,c_p)$, a finite truth table $F$ and an output coordinate. A dummy
+ignored channel can always be added. For $z\ge2$ set
+\begin{align}
+  Y_p(z)&=\bigvee_{i+j=z,\ i,j\ge1}
+                \bigl(X_{b_p}(i)\wedge X_{c_p}(j)\bigr),&
+  X(z)&=F\bigl(Y_1(z),\ldots,Y_r(z)\bigr). \label{rec}
+\end{align}
+The disjunction in \eqref{rec} is over products of bits. Each nonterminal
+supplies a coordinate, each distinct binary test a channel. Rule
+conjunctions, negations and alternatives give $F$. Thus it suffices to
+diagonalize over all finite tables, without deciding a semantic condition on
+arbitrary grammars. This larger enumeration has only total recurrences.
+
+\lead{A statistic used in the proof.}
+For each channel at length $z$, let
+\[
+ h_p(z)=\max\{\min(i,j): i+j=z,\ X_{b_p}(i)X_{c_p}(j)=1\},
+ \qquad \max\varnothing=0.
+\]
+Then $h_p(z)\ge D$ is exactly the assertion that some witness has both
+summands at least $D$ for $D\ge1$. The machine will never have to tabulate $h$.
+
+Fix integers $K\ge2$, $L\ge1$, and $H=KL$. We use the blocks
+$I_b=[bL,(b+1)L)$ of integer indices, starting with the sentinel.
+The following table partitions \emph{witnesses}. A target may have several kinds.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Smaller summand & When evaluated & What is retained \\
+\midrule
+$1\le\min(i,j)<L$ & At the target & Local answers only \\
+$L\le\min(i,j)<H$ & At a source block & Hits surviving a test at $2H$ \\
+$H\le\min(i,j)$ & At the target & Local answers only \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\lead{Why the two thresholds differ.}
+At a source $i$ we can propose a target $z=i+j$ with $L\le j<H$.
+Every witness there with smaller summand at least $2H$ has both indices
+at most $z-2H<i-H$. It can be checked by going back a full $H$.
+Any hit suppressed this way will be caught at the target, whose test only
+requires $H$. This extra gap makes recomputation affordable in space.
+
+\pagehead{02\qquad TAPE PRIMITIVES}{Computing a block from its past}
+Write $\ell(m)=\lceil\log_2(m+2)\rceil$. Constants carrying a subscript
+$P$ may depend on the fixed finite table. Tape counts never depend on $P$.
+Store a vector sequence as records in order, and make sequential passes for
+the requisite coordinates. The same program can interpret a table stored on
+a separate tape, rewinding that table whenever needed.
+
+\lead{Lemma 2.}
+Two bit vectors of length at most $m$ have their full Boolean
+convolution computable on a fixed number of tapes in $O(m\ell(m)^7)$ time
+and $O(m)$ bits. The output is the support of the ordinary convolution.
+
+\textit{Proof.}
+For large $m$ split each operand into chunks of length at most
+$\lceil m/\ell(m)^3\rceil$. For each of $O(\ell(m)^6)$ pairs, put each
+bit in a digit of base $2^{\ell(m)}$. Every coefficient is at most $m$,
+strictly below this base. Multiply the packed integers and threshold each
+digit at one, then OR the resulting segment into its offset in the output.
+The integers have $O(m/\ell(m)^2)$ bits. The multitape multiplication
+theorem~\cite{HvH} takes $O(m/\ell(m))$ steps for them and therefore
+visits only $O(m)$ cells. A full input or output scan, repositioning,
+packing and clearing scratch cost at most $O(m\ell(m))$ per pair, even
+with binary indices. All pairs reuse the same scratch. Bounded $m$ can
+be handled directly.\hfill$\square$
+
+\lead{Lemma 3.}
+A prefix $X[0,m)$ can be built in $O_P(m\ell(m)^8)$ time and $O_P(m)$ bits.
+A block $I_b$ with $b\ge K$ has the same bounds with $m=L$ if given
+the preceding block, the first $L$ entries and the channel answers for
+all splits with both indices at least $L$.
+
+\textit{Proof.}
+For the latter claim, a short summand in $[1,L)$ has its partner in
+$I_{b-1}$ or $I_b$. Supply contributions from $I_{b-1}$ in both orders by
+Lemma 2. Inside $I_b$ the remaining dependence is causal. Given a subinterval
+of size $s$, solve its left half first. Convolve those newly known entries
+against the known lags $1,\ldots,s-1$ in both orders. Add only the answers
+in the right half, then solve that half. At a singleton apply $F$.
+Each internal dependency from a position to a later position is processed
+at the unique node separating them into left and right children.
+
+For a prefix start with indices zero and one. Given $[0,h)$, form
+$[h,\min(2h,m))$. Both indices cannot be at least $h$. Convolve the known
+prefix with itself for the old pairs and apply the same causal recursion
+for the pairs with one new index. Double until done. Use the prescribed
+initial values for very short prefixes.
+
+Use a tape with its head returned to the beginning of the lag array
+after each operation, reading only its first $s$ entries at a node of
+size $s$. Store saved intervals as a stack. Copy a child to the top,
+return its result there, and reassemble its parent by sequential scans.
+Node-local arrays on a path have geometrically decreasing sizes. Halving
+and address counters use $O(\ell(m)^2)$ extra bits, also $O(m)$.
+At each depth the sum of node sizes is at most $m$. Applying Lemma 2
+and summing over depths, then over doubling rounds, proves the bounds.
+\hfill$\square$
+
+\pagehead{03\qquad RECOMPUTATION}{An exact schedule with delayed hits}
+\lead{Block routine.}
+For input length $n$ set $T=\lfloor n/L\rfloor$, with $H\le n$.
+We may compute through the end of $I_T$, below $2n$.
+Compute $X[0,H)$ once by Lemma 3 and share it read-only.
+$\Emit(t)$ returns the full block $I_t$. For $t<K$ read the shared
+prefix. Otherwise scan $b=0,\ldots,t$ in order, keeping the previous block.
+The top call is $\Emit(T)$. Each call has a private queue indexed by
+future target blocks. Empty slots read as zero.
+
+\lead{A subroutine for older pairs.}
+For $D\in\{K,2K\}$ let $\Far(c,D)$ return the masks on $I_c$
+from all pairs of block indices $i,j\ge D$ with
+\[
+                   i+j\in\{c-1,c\}.
+\]
+Obtain the two blocks by sequential calls to $\Emit$, convolve them
+in the indicated order, restrict to $I_c$ and OR over pairs. A sum of
+two offsets in $[0,L)$ carries by at most one block. The test is therefore
+exactly $h_p(z)\ge DL$. An empty collection gives the all-zero mask.
+
+\lead{At block $b$ perform the following steps.}
+\begin{enumerate}
+\setlength{\itemsep}{3pt}\setlength{\topsep}{1pt}
+\item Remove the queue mask for $b$. For $b<K$ take the block directly from
+the prefix. Otherwise OR this mask with $\Far(b,K)$ and use Lemma 3 to
+finish the block. If $b=t$, return the block.
+\item For $b\ge1$ process one target block $c$ at a time, from $b+1$ to
+$\min(t,b+K)$. Convolve the current block against each prefix block
+$j\in[1,K)$ with $b+j\in\{c-1,c\}$, in both orders. Restrict to
+$I_c$ and OR to form a temporary mask $M$.
+\item Before storing any new hits, set
+\[
+             Q_c\gets Q_c\ \lor\ \bigl(M\land\neg\Far(c,2K)\bigr).
+\]
+The complement is bitwise on the raw channels. A zero $M$ needs no call.
+Retain the current block as the previous block for the next iteration.
+\end{enumerate}
+
+\lead{Why a full block of retreat matters.}
+Take $L=3$, $K=2$ and $H=6$. The pair $11+5$ proposes target $16$
+from block $3$. Testing the future target at threshold $H$ would
+allow $10+6$, which requests block $3$ again. At threshold $2H$ there
+is no admissible pair at $16$. The pending hit is retained. The ordinary
+target test can safely inspect $10+6$ later, when the scan is at block $5$.
+
+\pagehead{04\qquad CORRECTNESS}{Which events can occupy storage?}
+\lead{Lemma 4.}
+Every completed call returns the true block. Every set bit in a saved
+queue satisfies $L\le h_p(z)<2H$. On any active recursion path the same
+pair $(p,z)$ occurs in at most two saved queues.
+
+\textit{Proof.}
+During the scan at $b$, a call from $\Far(b,K)$ requests indices at most
+$b-K$. At a future target $c\le b+K$, a call from $\Far(c,2K)$
+requests indices at most $c-2K\le b-K$. Thus each child has strictly
+smaller request index than the parent. Its own scan, including any
+suspended point, is at most $b-K$. This proves termination and permits
+induction on the request, followed by induction on the scan within a call.
+
+Assume all previously computed source blocks and the recursive replies
+are correct. A saved hit has an actual witness with both summands at least
+$L$, one below $H$. The suppression test excludes every hit with
+$h_p(z)\ge 2H$. For completeness at a target outside the prefix, any
+witness with smaller summand below $L$ is handled locally. A witness with
+both summands at least $H$ is found by $\Far(b,K)$. Otherwise a remaining
+witness has a smaller summand in $[L,H)$. The block containing the larger
+summand was processed earlier, at least one and at most $K$ blocks ago.
+Its scan considered the witness in the required order. If the hit was
+suppressed, an even larger split already guarantees the target test.
+All operations before $F$ are Boolean ORs on genuine witnesses. Duplicate
+hits are harmless. This proves equality of all raw masks before negation
+or any other truth-table operation.
+
+At scan position $b$ a saved queue is supported on block numbers in
+$[b,b+K]$. Positions down the active path decrease by at least $K$ per
+level. Three such windows cannot share a block. Within each window each
+entry is a bit, so a particular pair has at most two copies.\hfill$\square$
+
+\lead{Sparse queues.}
+Let
+\[
+    E_L=\{(p,z):1\le p\le r,\ 1\le z<2n,\ L\le h_p(z)<2KL\}.
+\]
+Use groups of $q$ bits in each $rL$-bit mask, padding the last group.
+Write one flag for each group followed by all $q$ bits only for a
+nonempty group. A mask with $s$ hits costs at most
+$\lceil rL/q\rceil+qs$ bits. Concatenated masks can be scanned with
+counters. Decode and update one target mask at a time. No unfiltered
+queue is ever materialized. An update can stream a replacement while
+retaining the old encoding, at most doubling the storage estimate.
+
+The multiplicity bound charges the occupied payload across the entire
+active path to $2q|E_L|$ before any such constant factor. In particular,
+a concentration of events in a small set of lengths does not invalidate
+this estimate.
+
+\pagehead{05\qquad THE SPACE ESTIMATE}{Finding a good scale without an oracle}
+Use an integer parameter $u\ge2$ and set $K=q=u$, $J=u^2$. Choose
+\[
+ B_j=u^2(4u)^j,\qquad L_j=\lfloor n/B_j\rfloor
+ \quad(0\le j<J),\qquad W=B_{J-1}.
+\]
+Assume $n\ge2W$. Hence $1\le L_j$, $H_j=K L_j\le n/u$,
+and $n/L_j\le2W$. Consecutive scales satisfy
+$L_j\ge4uL_{j+1}$. The intervals $[L_j,2K L_j)$ are disjoint.
+The same underlying recurrence is used at every scale. Consequently
+\[
+        \sum_{j=0}^{J-1}|E_{L_j}|\le 2rn,\qquad
+        \min_{j<J}|E_{L_j}|\le 2rn/u^2.                 \tag{2}
+\]
+Each channel and length contributes at most once, even when the channel
+has many witnesses at unrelated scales.
+
+\lead{Lemma 5.}
+For each fixed $P$ at least one of the trials uses at most
+\[
+                  O_P(n/u+W^3\ell(n)^2)                 \tag{3}
+\]
+bits on the stated multitape implementation.
+
+\textit{Proof.}
+Take a scale attaining the minimum in (2), and write $L=L_j$,
+$H=KL$, $T=\lfloor n/L\rfloor$. The active path has at most
+$A=1+\lfloor T/K\rfloor$ frames. Each one needs a constant number
+of uncompressed blocks at any time. These include the previous block,
+a temporary target mask, a saved first operand while computing the second
+and a partial OR. The saved first operand is reused for each successive
+pair. Lemmas 2 and 3 need $O_P(L)$ additional local memory for a block.
+The global prefix costs $O_P(H)$ even during construction. Altogether
+\[
+                  H+A L\le n/u+L+n/K\le 3n/u.
+\]
+There are at most $A(K+1)$ queue slots. Up to constant factors Lemma 4
+bounds the combined queue size by
+\[
+ A(K+1)\left\lceil\frac{rL}{q}\right\rceil+2q|E_L|
+       =O_P(n/u+W).
+\]
+Indeed $A(K+1)L=O(n)$ and $q=u$. Pointers, counters, loop indices,
+segment boundaries and stack descriptions fit comfortably in
+$O_P(W^3\ell(n)^2)$ bits. A fixed number of tapes suffice. Serialize
+all suspended frames, use a separate tape for the shared prefix, and pop
+or push a frame by a sequential copy. During rearrangement keeping the
+old and new versions costs a constant factor. The live convolution and
+interval routines use their own fixed scratch tapes. These observations
+give (3).\hfill$\square$
+
+Trials are deterministic. Reject a trial if it would exceed a work
+guard, erase its storage and try the next scale. A completed trial
+already has the exact answer by Lemma 4. No knowledge of the minimizing
+scale, or of any future witness, is required.
+
+\pagehead{06\qquad UNIFORMITY}{One machine for all finite systems}
+Use $u=\lfloor\sqrt[3]{\ell(\ell(\ell(n)))}\rfloor$ for sufficiently
+large $n$. Small lengths, including $u<2$ or $n<2W$, can be rejected.
+All parameters can be calculated by integer arithmetic. Write $v=\log\log n$
+for the following asymptotic estimates. Then
+\[
+  u\to\infty,\qquad \log W=O(u^2\log u)=o(\log v),\qquad
+  W=v^{o(1)},\qquad (W+2)^{O(W)}=(\log n)^{o(1)}.       \tag{4}
+\]
+
+\lead{Time bound.}
+For fixed $P$ the routine for one requested block has $O(W)$ scan
+positions. At each position it visits $O(W)$ target blocks, each with
+$O(W)$ ordered pairs for an older-pair test. Each pair takes at most
+two recursive calls. Thus each frame, excluding children, performs
+$O((W+2)^4)$ block operations or calls. Depth is at most $2W+1$.
+Including all trials, the number of such operations, counting repeated
+computations separately, is $(W+2)^{O(W)}$.
+
+To bound tape motion even in an unsuccessful trial, the uncompressed
+queues would have $O_P(n)$ bits in total because $A(K+1)L=O(n)$.
+An encoded group has length at most $1+q$. Full scans, copies and
+repositioning between block operations therefore cost
+$O_P(n\ell(n)^2)$ per operation for large $n$. In the local recursion
+of Lemma 3 only the current subinterval and the initial segment of the
+lag tape are scanned. No global scan takes place at each singleton.
+The table is fixed in this estimate, so interpreting it per record costs
+a constant depending on $P$. The total time, including prefix builds,
+is at most
+\[
+          O_P\bigl(n\ell(n)^8(W+2)^{O(W)}\bigr)
+             = O_P\bigl(n\ell(n)^{8+o(1)}\bigr).          \tag{5}
+\]
+
+\lead{A streaming consequence.}
+During $\Emit(T)$, copy the output coordinate from each top-level block in
+order, dropping the sentinel and any padding beyond $n$. Inner calls do
+not emit to this stream. On a failed trial discard all tentative output.
+For fixed $P$ this streams the true prefix for all sufficiently large $n$.
+Section 08 specifies the bounded buffer that receives a selected portion
+of that stream, including how to discard it on failure.
+
+\lead{Uniformity of the constants.}
+Only eventual success for each fixed recurrence is needed. A table newly
+included at a given length might take longer than the budget or require
+more space. The interpreter then returns the specified fallback for that
+probe. In particular there is no assumption of a uniform threshold after
+which every grammar currently being tested succeeds.
+
+\pagehead{07\qquad PREDICTION}{Balancing the guesses of finite machines}
+Let $s_n=2\one_D(a^n)-1$. A probe is the output bit of one fixed
+system $P$ at length $\alpha n+\beta$, with fixed integers $\alpha\ge1$
+and $\beta\ge0$. At round $n$ a finite-state predictor reads the
+current answers to a fixed finite list of probes. From these and its state
+it chooses $p(n)\in\{-1,0,1\}$. Only then is $s_n$ revealed. The predictor
+updates its state from its old state, the answers and $s_n$. Zero permits
+abstention. Include every possible initial state in the enumeration.
+
+\lead{Theorem 6.}
+The machine of Theorem 1 can be chosen so that for every such predictor,
+\[
+                      \left|\sum_{n\le x}p(n)s_n\right|=O_p(\sqrt{x}).
+                                                               \tag{6}
+\]
+Here the implicit constant can depend on the complete fixed predictor.
+The signals need no statistical or independence assumptions.
+
+\lead{Construction.}
+Use the same construction at every length $m$ in a dyadic interval
+$[N,2N)$, $N$ a power of two. Take $u$ from Section 06 at $N$ and
+$k=\lfloor u^{1/4}\rfloor$. Use the first $k$ codes $e=0,\ldots,k-1$
+in a fixed effective enumeration. For example, take binary words in
+length-lexicographic order, encode integers by $1^j0$, use explicit
+lists of probes with system tables and explicit state, action and update
+tables in lexicographic order. Include all initial states by coding that
+index too. Invalid descriptions always abstain. Tables have explicit lengths
+and can be checked against the code length before expanding anything.
+Each of these codes has length at most $k$ and describes at most $k$ probes with
+parameters at most $k$.
+
+Restart the predictors and set $C_e=0$ at the start of each dyadic
+interval. The probe procedure on the next page depends only on $N$ and
+the code, and succeeds for every fixed code eventually. For each round,
+use the predictions $p_e$ to choose a sign $s$ satisfying
+\[
+              s\sum_{e<k}2^{-e-1} C_e p_e\le0
+              \quad\text{(choose $+1$ on a tie)},\qquad C_e\gets C_e+s p_e .
+\]
+With $\Phi=\sum_{e<k}2^{-e-1}C_e^2$ the increment obeys
+\[
+              \Delta\Phi=2s\sum_{e<k}2^{-e-1} C_e p_e
+                         +\sum_{e<k}2^{-e-1}p_e^2\le1,
+\]
+where the $C_e$ on the right precede the update. Thus after any $t$
+rounds in the interval, $|C_e|\le 2^{(e+1)/2}\sqrt t$.
+Multiplication of the decision expression by $2^k$ makes it an exact
+integer computation.
+
+\pagehead{08\qquad IMPLEMENTATION}{Delivering the probe streams}
+\lead{One bit per input length.}
+On $a^m$, find $N=2^{\lfloor\log_2 m\rfloor}$. All partitions,
+guards, clock lengths and tie choices use $N$ and are independent of
+where $m$ lies inside the interval. Generate the same interval on every
+one of its inputs and extract sign $s_m$. Use a fixed convention for
+finitely many short intervals, for example all signs $+1$ below a fixed
+initial power of two. The input can be scanned and counted with
+$O(\log(m+2))$ extra bits. Thereafter the work uses only the stored
+integers and guarded tapes.
+
+\lead{Batches.}
+Split $[N,2N)$ into consecutive batches of at most $\lfloor N/u\rfloor$
+rounds, so there are at most $2u+1$ batches. For each batch call each
+probe separately. For a probe with parameters $\alpha,\beta$, set
+$n'=\alpha(2N-1)+\beta$ and run Sections 01--06 at length $n'$.
+From the top-level scan retain just the bits indexed by $\alpha n+\beta$
+for rounds $n$ of this batch. Selection is a sequential pass with binary
+counters. Keep one provisional column and discard it if a trial fails.
+If no trial succeeds within the probe budget, supply a column of zeros.
+This convention keeps the construction total even for newly admitted codes.
+
+Use the same $u$ computed at $N$ throughout. Each probe receives
+$N\ell(N)^9$ simulated transitions for the entire search, and at most
+$\lfloor N/\lfloor\sqrt{u}\rfloor\rfloor$ cells on each scratch tape.
+All tapes are reused between probes. For each \emph{fixed} probe,
+$n'=\Theta(N)$, so (3) is $o(N/\sqrt{u})$ and (5) is
+$o(N\ell(N)^9)$. The extra scan and counters fit as well.
+Hence eventually every batch for that probe succeeds. This assertion
+does not require simultaneous success for the growing list of codes.
+
+\lead{Tape motion and storage.}
+At most $k^2$ columns of length $N/u$ occupy $O(N/\sqrt{u})$ bits.
+To append a column, stream the previous rows and the new column onto
+a second tape, inserting one bit per row. Swap tapes and repeat.
+Reading predictions now takes a single sequential pass over the rows.
+The counters, code tables and weighted sums use $\mathrm{poly}(k,\ell(N))$
+bits. Decoding the explicit bounded tables, row assembly, state updates
+and integer additions take $O(N(k+1)^6\ell(N)^3)$ steps by sequential
+scans. In particular one need not store an address per column entry.
+
+There are $O(uk^2)$ probe calls, including any that time out. Their
+total clocked cost is $O(uk^2 N\ell(N)^9)=O(N\ell(N)^{10})$.
+A dedicated binary countdown tape costs amortized constant time per
+simulated step by summing borrow lengths. Resetting scratch after an
+aborted call costs $O(N)$ per tape. All work regions are $o(N)$ and
+fit between the guards for sufficiently large $N$. The finite control
+can handle the exceptional short lengths.
+
+\pagehead{09\qquad CONSEQUENCES}{From prediction to normality}
+\lead{Completion of Theorem 6.}
+Consider an actual predictor running continuously from round one.
+For each of its finitely many possible initial states there is a fixed
+code. Eventually all these codes are included, and all their probes are
+correct throughout each dyadic interval. At the start of such an interval
+choose the code whose initial state is the actual incoming state.
+Induction on rounds shows that its predictions agree throughout the
+interval with those of the continuously running predictor. The maximum
+of the finitely many constants $2^{(e+1)/2}$ bounds the factor for every
+such choice. Section 07 applies also to the last incomplete interval.
+Summing the geometric series of square roots of dyadic lengths, with
+the initial exceptions absorbed in the constant, proves (6).\hfill$\square$
+
+\lead{Disagreement on every progression.}
+A predictor can track membership in a fixed arithmetic progression,
+including any initial delay, and abstain off it. On it, predict the
+sign of the grammar answer. Then $s_np(n)$ is $+1$ for agreement and
+$-1$ for disagreement on the progression. Equation (6) proves Theorem 1's
+count, which rules out even eventual equality there.
+
+\lead{Normality under selection.}
+Take any finite-state selection rule using probes and previous bits
+which chooses whether to retain a bit before seeing it. Let $M(x)$ be
+its number of selections through time $x$. For every fixed binary
+word $w$ of length $j$, the number of overlapping occurrences among
+these $M(x)$ selected bits satisfies
+\[
+                  N_w(x)=2^{-j}M(x)+O_{w,\mathrm{rule}}(\sqrt{x}).
+\]
+For $j=1$ predict $+1$ when selecting and zero otherwise. For the
+induction step, write $w=vb$. Predict $+1$ on a selected round only if
+the previous $|v|$ selected bits are $v$, and abstain otherwise. This
+uses finite memory. The number of such rounds is $N_v(x)+O(1)$ because
+only the last occurrence might have no successor. The signed difference
+of the two successor counts is $O(\sqrt{x})$ by (6). This proves the
+formula by induction. Positive lower selection density gives normality
+of the selected sequence. Taking every round proves ordinary normality.
+
+\lead{Fixed word encodings.}
+The probes also cover questions $uv^nw\in L(G)$ for fixed words
+$u,v,w$, $v$ nonempty. Use a labeled path for $u$, a simple directed
+cycle for $v$ at its end and an outgoing path for $w$, with fresh vertices
+away from the junction. For any ordered vertices and length there is at
+most one walk, since the length fixes the number of full turns. Store
+bits for walk existence and for each nonterminal on each pair of vertices.
+At length one use the edge labels. At larger lengths OR the split tests
+over intermediate vertices, then apply the grammar rules, gating by walk
+existence after negation. This is a finite system of (1). Its endpoint
+bit at length $|v|n+|u|+|w|$ is the required answer.
+
+\pagehead{10\qquad VERIFICATION}{Proof audit and references}
+\begingroup\setlength{\parskip}{3.2pt}\small
+\lead{Points checked on a second pass.}
+In particular the suppression threshold is $2H$ even though the retrieval
+threshold is $H$. Replacing $2H$ by $H$ can make a recursive request
+return to the current source block. The test is applied to individual
+positive split predicates before any truth table is evaluated. Storage
+is charged to pairs $(p,z)$ after deduplication, including simultaneous
+copies on the active path. The endpoint $2n$ in (2) permits all padded
+last blocks to be compared on one common length range. The estimate
+counts the stored first operand while the second is recomputed. The
+clock is uniform over descriptions and need only allow success eventually
+for each fixed index.
+
+\lead{Computational model scope.}
+The proof uses independent heads for sequential block access, fast
+multiplication, and the clock in the guarded multitape linear bounded
+automaton convention~\cite{Hom}. Equivalence of automata as language
+recognizers does not transfer the time bound to a single head on one tape,
+which remains open.
+
+\lead{AI-Assistance Disclosure.}
+Proof exploration, manuscript drafting, multi-role internal mathematical auditing, verification scripting, and \LaTeX{} typesetting were conducted with AI assistance (OpenAI Astra 6.3). All theorems and proofs in this paper are unconditional and do not rely on numerical or symbolic computation; the accompanying verification archive is provided solely as an independent sanity check on finite identities and instances. Independent human peer review and formal historical priority remain unestablished.
+
+\lead{Finite replay.}
+The companion script \texttt{check.py} compares the block routine against
+direct split enumeration. It exercises all four initial states and all
+$4^4$ truth tables for one fixed two-coordinate, two-channel wiring, plus
+random and structured cases. It checks every raw channel in each computed
+non-prefix block, recursive request indices, queue coding and the band
+condition. Its separate packed-product test includes power-of-two
+coefficient bounds. The script \texttt{scale.py} checks the rounded bands and the example on
+page 4. The script \texttt{balance.py} checks the weighted sums and the match
+between restarted and continuous predictors. The code uses Python objects
+and a reference recurrence for assertions. It does not implement a tape machine or
+measure its asymptotic resource bounds. The proof of those bounds is
+in Sections 02--08.
+
+{\footnotesize
+\renewcommand{\refname}{\sffamily\large\color{ink}References}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0.8pt}
+\bibitem{O7} A. Okhotin. Nine open problems on conjunctive and Boolean
+grammars. \emph{Bulletin of the EATCS} 91 (2007), 96--119.
+\bibitem{O10} A. Okhotin. \href{https://citeseerx.ist.psu.edu/document?doi=d0e62d472c289c617866fde28ff6dd32758a73c7\&repid=rep1\&type=pdf}{Nine open problems on conjunctive and Boolean grammars, an update}.
+30 March 2010. Problem 1 in \S1.1.
+\bibitem{Hom} W. Homenda. \href{https://pages.mini.pw.edu.pl/~rafalkoj/www/?download=Homenda+W+-+Formal+languages+and+automata.pdf}{\emph{Formal languages and automata}}.
+Warsaw University of Technology, 2010. Section 4.3, pp.~53--54.
+\bibitem{O4} A. Okhotin. Boolean grammars.
+\emph{Information and Computation} 194 (2004), 19--48.
+\bibitem{OR} A. Okhotin and C. Reitwie\ss ner.
+\href{https://doi.org/10.4230/DagSemProc.10501.3}{Parsing unary Boolean grammars using online convolution}.
+\emph{Dagstuhl Seminar Proceedings} 10501 (2011), 1--11.
+\bibitem{HvH} D. Harvey and J. van der Hoeven.
+\href{https://annals.math.princeton.edu/2021/193-2/p04}{Integer multiplication in time $O(n\log n)$}.
+\emph{Annals of Mathematics} 193 (2021), 563--617.
+\bibitem{HHKK} W. Howe, G. Huffman, J. Kohlmeyer and L. Kruer.
+\href{https://hexagonmath.org/pdf/2611.00269v1}{Sublinear-space recognition for Boolean grammars}.
+Hexagon 2611.00269v1, 7 November 2026. Sections 1--2.
+\end{thebibliography}}\endgroup
+\end{document}

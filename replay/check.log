@@ -1,0 +1,10 @@
+PASS   seed 20261226  random trials 300
+block calls                                      208,602
+checked raw columns                              963,174
+complete engine runs                               1,348
+convolution pairs                                 21,844
+mask round trips                                  40,950
+max stack depth                                        4
+peak simultaneous copies of one entry                  1
+suppressed hits                                    2,308
+unmasked hits before deduplication             3,008,075
